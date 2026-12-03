@@ -1,0 +1,26 @@
+# Van Manager — works on XAMPP and InfinityFree
+Options -Indexes
+DirectoryIndex index.php
+
+# Block direct access to config, helpers, setup SQL, notes and logs
+<FilesMatch "^(config|db|auth_layout|shared)\.php$|\.(sql|md|log|ini)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# ---- Always use https:// (phone location / GPS works only on https) ----
+# On XAMPP (localhost) this is skipped, so the local copy keeps working on http.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # private code and login sessions are never served directly
+  RewriteRule ^(private|sessions)(/|$) - [F,L]
+  RewriteCond %{HTTPS} off
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1|192\.168\.|10\.) [NC]
+  RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
